@@ -1,3 +1,4 @@
+import { McpSettingsPanel, type PersonalAccessTokenItem } from './mcp-settings-panel'
 import { ThemePicker } from '@/components/dashboard/theme-picker'
 import { TotpSetupWizard } from '@/components/totp-setup-wizard'
 import { Badge } from '@/components/ui/badge'
@@ -8,6 +9,12 @@ type SettingsPageContentProps = {
   enabled: boolean
   verifiedAt: Date | null
   recoveryCodesRemaining: number
+  mcpAvailable: boolean
+  mcpEnabled: boolean
+  mcpConfigError: string | null
+  canManageMcp: boolean
+  mcpBaseUrl: string
+  personalAccessTokens: PersonalAccessTokenItem[]
   releaseVersion: string
 }
 
@@ -16,6 +23,12 @@ export function SettingsPageContent({
   enabled,
   verifiedAt,
   recoveryCodesRemaining,
+  mcpAvailable,
+  mcpEnabled,
+  mcpConfigError,
+  canManageMcp,
+  mcpBaseUrl,
+  personalAccessTokens,
   releaseVersion,
 }: SettingsPageContentProps) {
   return (
@@ -93,6 +106,16 @@ export function SettingsPageContent({
               </div>
             )}
           </section>
+        ) : null}
+
+        {mcpAvailable ? (
+          <McpSettingsPanel
+            mcpEnabled={mcpEnabled}
+            mcpConfigError={mcpConfigError}
+            canManageMcp={canManageMcp}
+            mcpBaseUrl={mcpBaseUrl}
+            personalAccessTokens={personalAccessTokens}
+          />
         ) : null}
 
         <p className="pt-6 text-center text-[11px] tracking-wide text-muted-foreground/50">
