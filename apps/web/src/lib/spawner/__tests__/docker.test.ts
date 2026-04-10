@@ -22,9 +22,13 @@ vi.mock('dockerode', () => ({
 
 const mockWriteFile = vi.fn().mockResolvedValue(undefined)
 const mockChmod = vi.fn().mockResolvedValue(undefined)
+const mockReadFile = vi.fn().mockRejectedValue(
+  Object.assign(new Error('ENOENT'), { code: 'ENOENT' as const }),
+)
 vi.mock('fs/promises', () => ({
   writeFile: (...args: unknown[]) => mockWriteFile(...args),
   chmod: (...args: unknown[]) => mockChmod(...args),
+  readFile: (...args: unknown[]) => mockReadFile(...args),
 }))
 
 vi.mock('@/lib/user-data', () => ({
@@ -241,6 +245,32 @@ describe('docker', () => {
           ]),
         })
       )
+    })
+
+    it('appends merged workspace.env entries to container Env', async () => {
+      mockReadFile.mockImplementation(async (filePath: string) => {
+        if (filePath === '/opt/arche/users/workspace.env') {
+          return 'AWS_REGION=global\nSHARED=g\n'
+        }
+        if (filePath === '/opt/arche/users/user-slug/workspace.env') {
+          return 'SHARED=u\nODOO_URL=https://odoo.example\nHOME=ignored\n'
+        }
+        throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' as const })
+      })
+
+      await createContainer('user-slug', 'secret-password')
+
+      expect(mockDockerInstance.createContainer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          Env: expect.arrayContaining([
+            'AWS_REGION=global',
+            'ODOO_URL=https://odoo.example',
+            'SHARED=u',
+          ]),
+        }),
+      )
+      const call = mockDockerInstance.createContainer.mock.calls[0]?.[0] as { Env: string[] }
+      expect(call.Env).not.toContain('HOME=ignored')
     })
   })
 

@@ -155,6 +155,15 @@ Breaking desktop storage change:
 
 See `apps/web/.env.example` for the complete reference.
 
+### Workspace container extra environment (host files)
+
+Optional dotenv files under `ARCHE_USERS_PATH` are merged into workspace container `Env` when the spawner **creates** the container (so CLI tools inherit them):
+
+- `workspace.env` — shared for all users
+- `{slug}/workspace.env` — per user; overrides the global file for duplicate keys
+
+The spawner ignores `HOME`, `PATH`, `XDG_*`, `OPENCODE_*`, and `WORKSPACE_*` so operators cannot override Arche-controlled variables. Prefer restrictive permissions on these files (for example `chmod 600`). Changing them requires a workspace **stop** then **start** so a new container is created.
+
 ## Source Code Structure (`apps/web/`)
 
 ```
