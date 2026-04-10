@@ -12,6 +12,10 @@ import {
   parseRuntimeConfigContent,
   serializeRuntimeConfig,
 } from "./runtime-config";
+import {
+  extraEnvRecordToDockerEnv,
+  loadWorkspaceExtraEnv,
+} from "./workspace-container-env";
 
 type DockerConstructor = typeof import("dockerode");
 type DockerClient = InstanceType<DockerConstructor>;
@@ -132,6 +136,9 @@ export async function createContainer(
     `WORKSPACE_GIT_AUTHOR_NAME=${gitAuthor?.name ?? slug}`,
     `WORKSPACE_GIT_AUTHOR_EMAIL=${gitAuthor?.email ?? `${slug}@arche.local`}`,
   ];
+
+  const extraEnv = await loadWorkspaceExtraEnv(slug);
+  env.push(...extraEnvRecordToDockerEnv(extraEnv));
 
   return docker.createContainer({
     Image: getOpencodeImage(),
